@@ -1,0 +1,1477 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Biggy's - Premium Fashion & Accessories. Discover luxury bags and accessories crafted with timeless elegance."
+    />
+    <meta
+      name="keywords"
+      content="luxury bags, fashion accessories, premium leather, designer bags, Nigeria fashion"
+    />
+    <meta name="author" content="Biggy's Fashion Store" />
+    <meta name="theme-color" content="#8b5a2b" />
+
+    <title>Biggy's | Premium Fashion & Accessories</title>
+    <link rel="icon" type="image/png" href="logo.jpg" />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Poppins:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Font Awesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"
+    />
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+
+    <link rel="stylesheet" href="css/style.css" />
+    <base target="_blank" />
+  </head>
+
+  <body>
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- WhatsApp Floating Button -->
+    <a
+      href="https://wa.me/2349164394477"
+      class="whatsapp-float"
+      title="Chat on WhatsApp"
+      target="_blank"
+    >
+      <i class="fab fa-whatsapp"></i>
+    </a>
+
+    <nav class="navbar">
+      <div class="nav-container">
+        <a href="#" class="logo">
+          <img src="logo.jpg" alt="Biggy Logo" class="logo-img" />
+          <span>Biggy's</span>
+        </a>
+
+        <ul class="nav-links" id="navLinks">
+          <li><a href="#home">Home</a></li>
+          <li><a href="#shop">Shop</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+
+        <div class="nav-actions">
+          <button class="icon-btn" id="themeToggle" title="Toggle Theme">
+            <i class="fas fa-moon"></i>
+          </button>
+
+          <button class="icon-btn" id="cartBtn" title="Shopping Cart">
+            <i class="fas fa-shopping-bag"></i>
+            <span class="cart-count" id="cartCount" style="display: none"
+              >0</span
+            >
+          </button>
+
+          <a href="admin.html" class="icon-btn" title="Admin Panel">
+            <i class="fas fa-user-shield"></i>
+          </a>
+
+          <div class="menu-toggle" id="mobileMenu">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <main>
+      <section class="hero" id="home">
+        <div class="hero-content">
+          <p class="hero-subtitle">Est. 2025</p>
+          <h1 class="hero-title">Elevate Your Style</h1>
+          <p class="hero-description">
+            Discover our curated collection of premium bags and luxury
+            accessories. Crafted for those who appreciate timeless elegance and
+            exceptional quality.
+          </p>
+          <div class="hero-buttons">
+            <a href="#shop" class="btn btn-primary">
+              Shop Now <i class="fas fa-arrow-right"></i>
+            </a>
+            <a
+              href="https://wa.me/2349164394477"
+              class="btn btn-whatsapp-hero"
+              target="_blank"
+            >
+              <i class="fab fa-whatsapp"></i> Chat on WhatsApp
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="about">
+        <div class="section-header">
+          <span class="section-label">Our Story</span>
+          <h2 class="section-title">The Art of Luxury</h2>
+          <p class="section-subtitle">
+            We believe in the power of exceptional craftsmanship and timeless
+            design. Each piece in our collection tells a story of dedication and
+            passion.
+          </p>
+        </div>
+
+        <div class="about-grid">
+          <div class="about-card reveal">
+            <div class="about-icon"><i class="fas fa-gem"></i></div>
+            <h3>Premium Quality</h3>
+            <p>
+              Every item is meticulously crafted using the finest materials,
+              ensuring durability and elegance.
+            </p>
+          </div>
+
+          <div class="about-card reveal">
+            <div class="about-icon"><i class="fas fa-leaf"></i></div>
+            <h3>Sustainable Luxury</h3>
+            <p>
+              We are committed to ethical sourcing and sustainable practices for
+              a beautiful planet.
+            </p>
+          </div>
+
+          <div class="about-card reveal">
+            <div class="about-icon"><i class="fas fa-heart"></i></div>
+            <h3>Made with Love</h3>
+            <p>
+              Each piece is thoughtfully designed and inspected to ensure
+              excellence.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="products-section" id="shop">
+        <div class="section-header">
+          <span class="section-label">Collection</span>
+          <h2 class="section-title">Featured Products</h2>
+          <p class="section-subtitle">
+            Explore our handpicked selection of luxury bags and accessories
+          </p>
+        </div>
+
+        <div class="products-grid" id="productsGrid">
+          <!-- Product 1 -->
+          <article class="product-card" data-product-id="1">
+            <div class="product-image-wrapper">
+              <img
+                src="item 1.jpg"
+                alt="Classic Leather Tote"
+                class="product-image"
+                onerror="
+                  this.src =
+                    'https://via.placeholder.com/400x500/8b5a2b/ffffff?text=Product+1'
+                "
+              />
+              <span class="stock-badge in-stock">In Stock</span>
+              <div class="product-overlay">
+                <button
+                  class="btn btn-primary btn-small"
+                  onclick="quickView('1')"
+                >
+                  <i class="fas fa-eye"></i> Quick View
+                </button>
+              </div>
+            </div>
+            <div class="product-info">
+              <h3 class="product-name">Classic Leather Tote</h3>
+              <p class="product-price">₦20,000</p>
+              <p class="product-description">
+                Premium Italian leather tote bag with gold hardware
+              </p>
+              <div class="product-actions">
+                <button
+                  class="btn-add-cart"
+                  onclick="
+                    addToCart('1', 'Classic Leather Tote', 20000, 'item 1.jpg')
+                  "
+                >
+                  <i class="fas fa-shopping-bag"></i> Add to Cart
+                </button>
+                <button
+                  class="btn-whatsapp"
+                  onclick="orderViaWhatsApp('Classic Leather Tote', '₦20,000')"
+                >
+                  <i class="fab fa-whatsapp"></i> Order
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Product 2 -->
+          <article class="product-card" data-product-id="2">
+            <div class="product-image-wrapper">
+              <img
+                src="item 2.jpg"
+                alt="Copy M.K Bag"
+                class="product-image"
+                onerror="
+                  this.src =
+                    'https://via.placeholder.com/400x500/8b5a2b/ffffff?text=Product+2'
+                "
+              />
+              <span class="stock-badge in-stock">In Stock</span>
+              <div class="product-overlay">
+                <button
+                  class="btn btn-primary btn-small"
+                  onclick="quickView('2')"
+                >
+                  <i class="fas fa-eye"></i> Quick View
+                </button>
+              </div>
+            </div>
+            <div class="product-info">
+              <h3 class="product-name">Copy M.K Bag</h3>
+              <p class="product-price">₦25,000</p>
+              <p class="product-description">Elegant copy M.K quality bag</p>
+              <div class="product-actions">
+                <button
+                  class="btn-add-cart"
+                  onclick="addToCart('2', 'Copy M.K Bag', 25000, 'item 2.jpg')"
+                >
+                  <i class="fas fa-shopping-bag"></i> Add to Cart
+                </button>
+                <button
+                  class="btn-whatsapp"
+                  onclick="orderViaWhatsApp('Copy M.K Bag', '₦25,000')"
+                >
+                  <i class="fab fa-whatsapp"></i> Order
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Product 3 -->
+          <article class="product-card" data-product-id="3">
+            <div class="product-image-wrapper">
+              <img
+                src="item 3.jpg"
+                alt="Original Polo Bag"
+                class="product-image"
+                onerror="
+                  this.src =
+                    'https://via.placeholder.com/400x500/8b5a2b/ffffff?text=Product+3'
+                "
+              />
+              <span class="stock-badge low-stock">Low Stock</span>
+              <div class="product-overlay">
+                <button
+                  class="btn btn-primary btn-small"
+                  onclick="quickView('3')"
+                >
+                  <i class="fas fa-eye"></i> Quick View
+                </button>
+              </div>
+            </div>
+            <div class="product-info">
+              <h3 class="product-name">Original Polo Bag</h3>
+              <p class="product-price">₦50,000</p>
+              <p class="product-description">
+                Compact and stylish for everyday essentials
+              </p>
+              <div class="product-actions">
+                <button
+                  class="btn-add-cart"
+                  onclick="
+                    addToCart('3', 'Original Polo Bag', 50000, 'item 3.jpg')
+                  "
+                >
+                  <i class="fas fa-shopping-bag"></i> Add to Cart
+                </button>
+                <button
+                  class="btn-whatsapp"
+                  onclick="orderViaWhatsApp('Original Polo Bag', '₦50,000')"
+                >
+                  <i class="fab fa-whatsapp"></i> Order
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Product 4 -->
+          <article class="product-card" data-product-id="4">
+            <div class="product-image-wrapper">
+              <img
+                src="item 4.jpg"
+                alt="Beautiful Chanel copy Bag"
+                class="product-image"
+                onerror="
+                  this.src =
+                    'https://via.placeholder.com/400x500/8b5a2b/ffffff?text=Product+4'
+                "
+              />
+              <span class="stock-badge in-stock">In Stock</span>
+              <div class="product-overlay">
+                <button
+                  class="btn btn-primary btn-small"
+                  onclick="quickView('4')"
+                >
+                  <i class="fas fa-eye"></i> Quick View
+                </button>
+              </div>
+            </div>
+            <div class="product-info">
+              <h3 class="product-name">Beautiful Chanel copy Bag</h3>
+              <p class="product-price">₦16,000</p>
+              <p class="product-description">
+                Spacious slouchy silhouette in soft suede
+              </p>
+              <div class="product-actions">
+                <button
+                  class="btn-add-cart"
+                  onclick="
+                    addToCart(
+                      '4',
+                      'Beautiful Chanel copy Bag',
+                      16000,
+                      'item 4.jpg',
+                    )
+                  "
+                >
+                  <i class="fas fa-shopping-bag"></i> Add to Cart
+                </button>
+                <button
+                  class="btn-whatsapp"
+                  onclick="
+                    orderViaWhatsApp('Beautiful Chanel copy Bag', '₦16,000')
+                  "
+                >
+                  <i class="fab fa-whatsapp"></i> Order
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Product 5 -->
+          <article class="product-card" data-product-id="5">
+            <div class="product-image-wrapper">
+              <img
+                src="item 5.jpg"
+                alt="Each Luxury"
+                class="product-image"
+                onerror="
+                  this.src =
+                    'https://via.placeholder.com/400x500/8b5a2b/ffffff?text=Product+5'
+                "
+              />
+              <span class="stock-badge in-stock">In Stock</span>
+              <div class="product-overlay">
+                <button
+                  class="btn btn-primary btn-small"
+                  onclick="quickView('5')"
+                >
+                  <i class="fas fa-eye"></i> Quick View
+                </button>
+              </div>
+            </div>
+            <div class="product-info">
+              <h3 class="product-name">Each Luxury</h3>
+              <p class="product-price">₦250,000</p>
+              <p class="product-description">
+                Professional top-handle bag with detachable strap
+              </p>
+              <div class="product-actions">
+                <button
+                  class="btn-add-cart"
+                  onclick="addToCart('5', 'Each Luxury', 250000, 'item 5.jpg')"
+                >
+                  <i class="fas fa-shopping-bag"></i> Add to Cart
+                </button>
+                <button
+                  class="btn-whatsapp"
+                  onclick="orderViaWhatsApp('Each Luxury', '₦250,000')"
+                >
+                  <i class="fab fa-whatsapp"></i> Order
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Product 6 -->
+          <article class="product-card" data-product-id="6">
+            <div class="product-image-wrapper">
+              <img
+                src="item 6.jpg"
+                alt="Tom Ford for a reason"
+                class="product-image"
+                onerror="
+                  this.src =
+                    'https://via.placeholder.com/400x500/8b5a2b/ffffff?text=Product+6'
+                "
+              />
+              <span class="stock-badge in-stock">In Stock</span>
+              <div class="product-overlay">
+                <button
+                  class="btn btn-primary btn-small"
+                  onclick="quickView('6')"
+                >
+                  <i class="fas fa-eye"></i> Quick View
+                </button>
+              </div>
+            </div>
+            <div class="product-info">
+              <h3 class="product-name">Tom Ford for a reason</h3>
+              <p class="product-price">₦150,000</p>
+              <p class="product-description">
+                Evening clutch with textured leather finish
+              </p>
+              <div class="product-actions">
+                <button
+                  class="btn-add-cart"
+                  onclick="
+                    addToCart(
+                      '6',
+                      'Tom Ford for a reason',
+                      150000,
+                      'item 6.jpg',
+                    )
+                  "
+                >
+                  <i class="fas fa-shopping-bag"></i> Add to Cart
+                </button>
+                <button
+                  class="btn-whatsapp"
+                  onclick="
+                    orderViaWhatsApp('Tom Ford for a reason', '₦150,000')
+                  "
+                >
+                  <i class="fab fa-whatsapp"></i> Order
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Product 7 -->
+          <article class="product-card" data-product-id="7">
+            <div class="product-image-wrapper">
+              <img
+                src="item 7.jpg"
+                alt="Versace Original"
+                class="product-image"
+                onerror="
+                  this.src =
+                    'https://via.placeholder.com/400x500/8b5a2b/ffffff?text=Product+7'
+                "
+              />
+              <span class="stock-badge in-stock">In Stock</span>
+              <div class="product-overlay">
+                <button
+                  class="btn btn-primary btn-small"
+                  onclick="quickView('7')"
+                >
+                  <i class="fas fa-eye"></i> Quick View
+                </button>
+              </div>
+            </div>
+            <div class="product-info">
+              <h3 class="product-name">Versace Original</h3>
+              <p class="product-price">₦50,000</p>
+              <p class="product-description">
+                Trendy versace original closure with leather tassel
+              </p>
+              <div class="product-actions">
+                <button
+                  class="btn-add-cart"
+                  onclick="
+                    addToCart('7', 'Versace Original', 50000, 'item 7.jpg')
+                  "
+                >
+                  <i class="fas fa-shopping-bag"></i> Add to Cart
+                </button>
+                <button
+                  class="btn-whatsapp"
+                  onclick="orderViaWhatsApp('Versace Original', '₦50,000')"
+                >
+                  <i class="fab fa-whatsapp"></i> Order
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Product 8 -->
+          <article class="product-card" data-product-id="8">
+            <div class="product-image-wrapper">
+              <img
+                src="item 8.jpg"
+                alt="Luxury Louis Vuitton original"
+                class="product-image"
+                onerror="
+                  this.src =
+                    'https://via.placeholder.com/400x500/8b5a2b/ffffff?text=Product+8'
+                "
+              />
+              <span class="stock-badge in-stock">In Stock</span>
+              <div class="product-overlay">
+                <button
+                  class="btn btn-primary btn-small"
+                  onclick="quickView('8')"
+                >
+                  <i class="fas fa-eye"></i> Quick View
+                </button>
+              </div>
+            </div>
+            <div class="product-info">
+              <h3 class="product-name">Luxury Louis Vuitton original</h3>
+              <p class="product-price">₦250,000</p>
+              <p class="product-description">Perfect Thrift yet new bag</p>
+              <div class="product-actions">
+                <button
+                  class="btn-add-cart"
+                  onclick="
+                    addToCart(
+                      '8',
+                      'Luxury Louis Vuitton original',
+                      250000,
+                      'item 8.jpg',
+                    )
+                  "
+                >
+                  <i class="fas fa-shopping-bag"></i> Add to Cart
+                </button>
+                <button
+                  class="btn-whatsapp"
+                  onclick="
+                    orderViaWhatsApp(
+                      'Luxury Louis Vuitton original',
+                      '₦250,000',
+                    )
+                  "
+                >
+                  <i class="fab fa-whatsapp"></i> Order
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Product 9 -->
+          <article class="product-card" data-product-id="9">
+            <div class="product-image-wrapper">
+              <img
+                src="item 9.jpg"
+                alt="Yummy & Baglicious"
+                class="product-image"
+                onerror="
+                  this.src =
+                    'https://via.placeholder.com/400x500/8b5a2b/ffffff?text=Product+9'
+                "
+              />
+              <span class="stock-badge low-stock">Low Stock</span>
+              <div class="product-overlay">
+                <button
+                  class="btn btn-primary btn-small"
+                  onclick="quickView('9')"
+                >
+                  <i class="fas fa-eye"></i> Quick View
+                </button>
+              </div>
+            </div>
+            <div class="product-info">
+              <h3 class="product-name">Yummy & Baglicious</h3>
+              <p class="product-price">₦30,000</p>
+              <p class="product-description">
+                Shimmering gold black finish for special occasions
+              </p>
+              <div class="product-actions">
+                <button
+                  class="btn-add-cart"
+                  onclick="
+                    addToCart('9', 'Yummy & Baglicious', 30000, 'item 9.jpg')
+                  "
+                >
+                  <i class="fas fa-shopping-bag"></i> Add to Cart
+                </button>
+                <button
+                  class="btn-whatsapp"
+                  onclick="orderViaWhatsApp('Yummy & Baglicious', '₦30,000')"
+                >
+                  <i class="fab fa-whatsapp"></i> Order
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Product 10 -->
+          <article class="product-card" data-product-id="10">
+            <div class="product-image-wrapper">
+              <img
+                src="item 10.jpg"
+                alt="Gucci Bag"
+                class="product-image"
+                onerror="
+                  this.src =
+                    'https://via.placeholder.com/400x500/8b5a2b/ffffff?text=Product+10'
+                "
+              />
+              <span class="stock-badge in-stock">In Stock</span>
+              <div class="product-overlay">
+                <button
+                  class="btn btn-primary btn-small"
+                  onclick="quickView('10')"
+                >
+                  <i class="fas fa-eye"></i> Quick View
+                </button>
+              </div>
+            </div>
+            <div class="product-info">
+              <h3 class="product-name">Gucci Bag</h3>
+              <p class="product-price">₦20,000</p>
+              <p class="product-description">
+                Western-inspired design with buckle detail
+              </p>
+              <div class="product-actions">
+                <button
+                  class="btn-add-cart"
+                  onclick="addToCart('10', 'Gucci Bag', 20000, 'item 10.jpg')"
+                >
+                  <i class="fas fa-shopping-bag"></i> Add to Cart
+                </button>
+                <button
+                  class="btn-whatsapp"
+                  onclick="orderViaWhatsApp('Gucci Bag', '₦20,000')"
+                >
+                  <i class="fab fa-whatsapp"></i> Order
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Product 11 -->
+          <article class="product-card" data-product-id="11">
+            <div class="product-image-wrapper">
+              <img
+                src="item 11.jpg"
+                alt="Luxury Bag"
+                class="product-image"
+                onerror="
+                  this.src =
+                    'https://via.placeholder.com/400x500/8b5a2b/ffffff?text=Product+11'
+                "
+              />
+              <span class="stock-badge in-stock">In Stock</span>
+              <div class="product-overlay">
+                <button
+                  class="btn btn-primary btn-small"
+                  onclick="quickView('11')"
+                >
+                  <i class="fas fa-eye"></i> Quick View
+                </button>
+              </div>
+            </div>
+            <div class="product-info">
+              <h3 class="product-name">Luxury Bag</h3>
+              <p class="product-price">₦30,000</p>
+              <p class="product-description">
+                Luxury leather backpack with multiple compartments
+              </p>
+              <div class="product-actions">
+                <button
+                  class="btn-add-cart"
+                  onclick="addToCart('11', 'Luxury Bag', 30000, 'item 11.jpg')"
+                >
+                  <i class="fas fa-shopping-bag"></i> Add to Cart
+                </button>
+                <button
+                  class="btn-whatsapp"
+                  onclick="orderViaWhatsApp('Luxury Bag', '₦30,000')"
+                >
+                  <i class="fab fa-whatsapp"></i> Order
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Product 12 -->
+          <article class="product-card" data-product-id="12">
+            <div class="product-image-wrapper">
+              <img
+                src="item 12.jpg"
+                alt="Luxury Chocolate brown"
+                class="product-image"
+                onerror="
+                  this.src =
+                    'https://via.placeholder.com/400x500/8b5a2b/ffffff?text=Product+12'
+                "
+              />
+              <span class="stock-badge in-stock">In Stock</span>
+              <div class="product-overlay">
+                <button
+                  class="btn btn-primary btn-small"
+                  onclick="quickView('12')"
+                >
+                  <i class="fas fa-eye"></i> Quick View
+                </button>
+              </div>
+            </div>
+            <div class="product-info">
+              <h3 class="product-name">Luxury Chocolate brown</h3>
+              <p class="product-price">₦15,000</p>
+              <p class="product-description">
+                Sleek minimalist design in patent leather brown
+              </p>
+              <div class="product-actions">
+                <button
+                  class="btn-add-cart"
+                  onclick="
+                    addToCart(
+                      '12',
+                      'Luxury Chocolate brown',
+                      15000,
+                      'item 12.jpg',
+                    )
+                  "
+                >
+                  <i class="fas fa-shopping-bag"></i> Add to Cart
+                </button>
+                <button
+                  class="btn-whatsapp"
+                  onclick="
+                    orderViaWhatsApp('Luxury Chocolate brown', '₦15,000')
+                  "
+                >
+                  <i class="fab fa-whatsapp"></i> Order
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Product 13 -->
+          <article class="product-card" data-product-id="13">
+            <div class="product-image-wrapper">
+              <img
+                src="item 13.jpg"
+                alt="Luxury or nothing"
+                class="product-image"
+                onerror="
+                  this.src =
+                    'https://via.placeholder.com/400x500/8b5a2b/ffffff?text=Product+13'
+                "
+              />
+              <span class="stock-badge in-stock">In Stock</span>
+              <div class="product-overlay">
+                <button
+                  class="btn btn-primary btn-small"
+                  onclick="quickView('13')"
+                >
+                  <i class="fas fa-eye"></i> Quick View
+                </button>
+              </div>
+            </div>
+            <div class="product-info">
+              <h3 class="product-name">Luxury or nothing</h3>
+              <p class="product-price">₦30,000</p>
+              <p class="product-description">
+                Glamorous textured bag for winter elegance
+              </p>
+              <div class="product-actions">
+                <button
+                  class="btn-add-cart"
+                  onclick="
+                    addToCart('13', 'Luxury or nothing', 30000, 'item 13.jpg')
+                  "
+                >
+                  <i class="fas fa-shopping-bag"></i> Add to Cart
+                </button>
+                <button
+                  class="btn-whatsapp"
+                  onclick="orderViaWhatsApp('Luxury or nothing', '₦30,000')"
+                >
+                  <i class="fab fa-whatsapp"></i> Order
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Product 14 -->
+          <article class="product-card" data-product-id="14">
+            <div class="product-image-wrapper">
+              <img
+                src="item 14.jpg"
+                alt="Gucci leather Bag"
+                class="product-image"
+                onerror="
+                  this.src =
+                    'https://via.placeholder.com/400x500/8b5a2b/ffffff?text=Product+14'
+                "
+              />
+              <span class="stock-badge in-stock">In Stock</span>
+              <div class="product-overlay">
+                <button
+                  class="btn btn-primary btn-small"
+                  onclick="quickView('14')"
+                >
+                  <i class="fas fa-eye"></i> Quick View
+                </button>
+              </div>
+            </div>
+            <div class="product-info">
+              <h3 class="product-name">Gucci leather Bag</h3>
+              <p class="product-price">₦25,000</p>
+              <p class="product-description">Vintage-inspired perfect finish</p>
+              <div class="product-actions">
+                <button
+                  class="btn-add-cart"
+                  onclick="
+                    addToCart('14', 'Gucci leather Bag', 25000, 'item 14.jpg')
+                  "
+                >
+                  <i class="fas fa-shopping-bag"></i> Add to Cart
+                </button>
+                <button
+                  class="btn-whatsapp"
+                  onclick="orderViaWhatsApp('Gucci leather Bag', '₦25,000')"
+                >
+                  <i class="fab fa-whatsapp"></i> Order
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Product 15 -->
+          <article class="product-card" data-product-id="15">
+            <div class="product-image-wrapper">
+              <img
+                src="item 15.jpg"
+                alt="Gucci Original Thrift"
+                class="product-image"
+                onerror="
+                  this.src =
+                    'https://via.placeholder.com/400x500/8b5a2b/ffffff?text=Product+15'
+                "
+              />
+              <span class="stock-badge in-stock">In Stock</span>
+              <div class="product-overlay">
+                <button
+                  class="btn btn-primary btn-small"
+                  onclick="quickView('15')"
+                >
+                  <i class="fas fa-eye"></i> Quick View
+                </button>
+              </div>
+            </div>
+            <div class="product-info">
+              <h3 class="product-name">Gucci Original Thrift</h3>
+              <p class="product-price">₦25,000</p>
+              <p class="product-description">
+                Modern clear bag with leather trim
+              </p>
+              <div class="product-actions">
+                <button
+                  class="btn-add-cart"
+                  onclick="
+                    addToCart(
+                      '15',
+                      'Gucci Original Thrift',
+                      25000,
+                      'item 15.jpg',
+                    )
+                  "
+                >
+                  <i class="fas fa-shopping-bag"></i> Add to Cart
+                </button>
+                <button
+                  class="btn-whatsapp"
+                  onclick="orderViaWhatsApp('Gucci Original Thrift', '₦25,000')"
+                >
+                  <i class="fab fa-whatsapp"></i> Order
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Product 16 -->
+          <article class="product-card" data-product-id="16">
+            <div class="product-image-wrapper">
+              <img
+                src="item 16.jpg"
+                alt="Valentino Original Piece"
+                class="product-image"
+                onerror="
+                  this.src =
+                    'https://via.placeholder.com/400x500/8b5a2b/ffffff?text=Product+16'
+                "
+              />
+              <span class="stock-badge in-stock">In Stock</span>
+              <div class="product-overlay">
+                <button
+                  class="btn btn-primary btn-small"
+                  onclick="quickView('16')"
+                >
+                  <i class="fas fa-eye"></i> Quick View
+                </button>
+              </div>
+            </div>
+            <div class="product-info">
+              <h3 class="product-name">Valentino Original Piece</h3>
+              <p class="product-price">₦25,000</p>
+              <p class="product-description">
+                Intricate original valentino bag
+              </p>
+              <div class="product-actions">
+                <button
+                  class="btn-add-cart"
+                  onclick="
+                    addToCart(
+                      '16',
+                      'Valentino Original Piece',
+                      25000,
+                      'item 16.jpg',
+                    )
+                  "
+                >
+                  <i class="fas fa-shopping-bag"></i> Add to Cart
+                </button>
+                <button
+                  class="btn-whatsapp"
+                  onclick="
+                    orderViaWhatsApp('Valentino Original Piece', '₦25,000')
+                  "
+                >
+                  <i class="fab fa-whatsapp"></i> Order
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Product 17 -->
+          <article class="product-card" data-product-id="17">
+            <div class="product-image-wrapper">
+              <img
+                src="item 17.jpg"
+                alt="Classy Ladies"
+                class="product-image"
+                onerror="
+                  this.src =
+                    'https://via.placeholder.com/400x500/8b5a2b/ffffff?text=Product+17'
+                "
+              />
+              <span class="stock-badge in-stock">In Stock</span>
+              <div class="product-overlay">
+                <button
+                  class="btn btn-primary btn-small"
+                  onclick="quickView('17')"
+                >
+                  <i class="fas fa-eye"></i> Quick View
+                </button>
+              </div>
+            </div>
+            <div class="product-info">
+              <h3 class="product-name">Classy Ladies</h3>
+              <p class="product-price">₦15,000</p>
+              <p class="product-description">
+                Trendy hands-free style with adjustable strap
+              </p>
+              <div class="product-actions">
+                <button
+                  class="btn-add-cart"
+                  onclick="
+                    addToCart('17', 'Classy Ladies', 15000, 'item 17.jpg')
+                  "
+                >
+                  <i class="fas fa-shopping-bag"></i> Add to Cart
+                </button>
+                <button
+                  class="btn-whatsapp"
+                  onclick="orderViaWhatsApp('Classy Ladies', '₦15,000')"
+                >
+                  <i class="fab fa-whatsapp"></i> Order
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Product 18 -->
+          <article class="product-card" data-product-id="18">
+            <div class="product-image-wrapper">
+              <img
+                src="item 18.jpg"
+                alt="Chain unique Bag"
+                class="product-image"
+                onerror="
+                  this.src =
+                    'https://via.placeholder.com/400x500/8b5a2b/ffffff?text=Product+18'
+                "
+              />
+              <span class="stock-badge in-stock">In Stock</span>
+              <div class="product-overlay">
+                <button
+                  class="btn btn-primary btn-small"
+                  onclick="quickView('18')"
+                >
+                  <i class="fas fa-eye"></i> Quick View
+                </button>
+              </div>
+            </div>
+            <div class="product-info">
+              <h3 class="product-name">Chain unique Bag</h3>
+              <p class="product-price">₦25,000</p>
+              <p class="product-description">Original bag details</p>
+              <div class="product-actions">
+                <button
+                  class="btn-add-cart"
+                  onclick="
+                    addToCart('18', 'Chain unique Bag', 25000, 'item 18.jpg')
+                  "
+                >
+                  <i class="fas fa-shopping-bag"></i> Add to Cart
+                </button>
+                <button
+                  class="btn-whatsapp"
+                  onclick="orderViaWhatsApp('Chain unique Bag', '₦25,000')"
+                >
+                  <i class="fab fa-whatsapp"></i> Order
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Product 19 -->
+          <article class="product-card" data-product-id="19">
+            <div class="product-image-wrapper">
+              <img
+                src="item 19.jpg"
+                alt="Chain unique Bag more"
+                class="product-image"
+                onerror="
+                  this.src =
+                    'https://via.placeholder.com/400x500/8b5a2b/ffffff?text=Product+19'
+                "
+              />
+              <span class="stock-badge in-stock">In Stock</span>
+              <div class="product-overlay">
+                <button
+                  class="btn btn-primary btn-small"
+                  onclick="quickView('19')"
+                >
+                  <i class="fas fa-eye"></i> Quick View
+                </button>
+              </div>
+            </div>
+            <div class="product-info">
+              <h3 class="product-name">Chain unique Bag more</h3>
+              <p class="product-price">₦25,000 Each</p>
+              <p class="product-description">unique big</p>
+              <div class="product-actions">
+                <button
+                  class="btn-add-cart"
+                  onclick="
+                    addToCart(
+                      '19',
+                      'Chain unique Bag more',
+                      25000,
+                      'item 19.jpg',
+                    )
+                  "
+                >
+                  <i class="fas fa-shopping-bag"></i> Add to Cart
+                </button>
+                <button
+                  class="btn-whatsapp"
+                  onclick="orderViaWhatsApp('Chain unique Bag more', '₦25,000')"
+                >
+                  <i class="fab fa-whatsapp"></i> Order
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Product 20 -->
+          <article class="product-card" data-product-id="20">
+            <div class="product-image-wrapper">
+              <img
+                src="item 20.jpg"
+                alt="Gold finish Bag"
+                class="product-image"
+                onerror="
+                  this.src =
+                    'https://via.placeholder.com/400x500/8b5a2b/ffffff?text=Product+20'
+                "
+              />
+              <span class="stock-badge in-stock">In Stock</span>
+              <div class="product-overlay">
+                <button
+                  class="btn btn-primary btn-small"
+                  onclick="quickView('20')"
+                >
+                  <i class="fas fa-eye"></i> Quick View
+                </button>
+              </div>
+            </div>
+            <div class="product-info">
+              <h3 class="product-name">Gold finish Bag</h3>
+              <p class="product-price">₦20,000</p>
+              <p class="product-description">
+                Architectural design with unique ring handles
+              </p>
+              <div class="product-actions">
+                <button
+                  class="btn-add-cart"
+                  onclick="
+                    addToCart('20', 'Gold finish Bag', 20000, 'item 20.jpg')
+                  "
+                >
+                  <i class="fas fa-shopping-bag"></i> Add to Cart
+                </button>
+                <button
+                  class="btn-whatsapp"
+                  onclick="orderViaWhatsApp('Gold finish Bag', '₦20,000')"
+                >
+                  <i class="fab fa-whatsapp"></i> Order
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Product 21 -->
+          <article class="product-card" data-product-id="21">
+            <div class="product-image-wrapper">
+              <img
+                src="item 21.jpg"
+                alt="Elegant baby bag"
+                class="product-image"
+                onerror="
+                  this.src =
+                    'https://via.placeholder.com/400x500/8b5a2b/ffffff?text=Product+21'
+                "
+              />
+              <span class="stock-badge in-stock">In Stock</span>
+              <div class="product-overlay">
+                <button
+                  class="btn btn-primary btn-small"
+                  onclick="quickView('21')"
+                >
+                  <i class="fas fa-eye"></i> Quick View
+                </button>
+              </div>
+            </div>
+            <div class="product-info">
+              <h3 class="product-name">Elegant baby bag</h3>
+              <p class="product-price">₦5,000</p>
+              <p class="product-description">Simple and Elegant baby bag</p>
+              <div class="product-actions">
+                <button
+                  class="btn-add-cart"
+                  onclick="
+                    addToCart('21', 'Elegant baby bag', 5000, 'item 21.jpg')
+                  "
+                >
+                  <i class="fas fa-shopping-bag"></i> Add to Cart
+                </button>
+                <button
+                  class="btn-whatsapp"
+                  onclick="orderViaWhatsApp('Elegant baby bag', '₦5,000')"
+                >
+                  <i class="fab fa-whatsapp"></i> Order
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Product 22 -->
+          <article class="product-card" data-product-id="22">
+            <div class="product-image-wrapper">
+              <img
+                src="item 22.jpg"
+                alt="Croc Leather"
+                class="product-image"
+                onerror="
+                  this.src =
+                    'https://via.placeholder.com/400x500/8b5a2b/ffffff?text=Product+22'
+                "
+              />
+              <span class="stock-badge in-stock">In Stock</span>
+              <div class="product-overlay">
+                <button
+                  class="btn btn-primary btn-small"
+                  onclick="quickView('22')"
+                >
+                  <i class="fas fa-eye"></i> Quick View
+                </button>
+              </div>
+            </div>
+            <div class="product-info">
+              <h3 class="product-name">Croc Leather</h3>
+              <p class="product-price">₦10,000</p>
+              <p class="product-description">
+                Hard-case evening croc leather black
+              </p>
+              <div class="product-actions">
+                <button
+                  class="btn-add-cart"
+                  onclick="
+                    addToCart('22', 'Croc Leather', 10000, 'item 22.jpg')
+                  "
+                >
+                  <i class="fas fa-shopping-bag"></i> Add to Cart
+                </button>
+                <button
+                  class="btn-whatsapp"
+                  onclick="orderViaWhatsApp('Croc Leather', '₦10,000')"
+                >
+                  <i class="fab fa-whatsapp"></i> Order
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Product 23 -->
+          <article class="product-card" data-product-id="23">
+            <div class="product-image-wrapper">
+              <img
+                src="item 23.jpg"
+                alt="Sweet Brown Leather"
+                class="product-image"
+                onerror="
+                  this.src =
+                    'https://via.placeholder.com/400x500/8b5a2b/ffffff?text=Product+23'
+                "
+              />
+              <span class="stock-badge in-stock">In Stock</span>
+              <div class="product-overlay">
+                <button
+                  class="btn btn-primary btn-small"
+                  onclick="quickView('23')"
+                >
+                  <i class="fas fa-eye"></i> Quick View
+                </button>
+              </div>
+            </div>
+            <div class="product-info">
+              <h3 class="product-name">Sweet Brown Leather</h3>
+              <p class="product-price">₦8,000</p>
+              <p class="product-description">Transforms sweet brown leather</p>
+              <div class="product-actions">
+                <button
+                  class="btn-add-cart"
+                  onclick="
+                    addToCart('23', 'Sweet Brown Leather', 8000, 'item 23.jpg')
+                  "
+                >
+                  <i class="fas fa-shopping-bag"></i> Add to Cart
+                </button>
+                <button
+                  class="btn-whatsapp"
+                  onclick="orderViaWhatsApp('Sweet Brown Leather', '₦8,000')"
+                >
+                  <i class="fab fa-whatsapp"></i> Order
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Product 24 -->
+          <article class="product-card" data-product-id="24">
+            <div class="product-image-wrapper">
+              <img
+                src="item 24.jpg"
+                alt="Original bag"
+                class="product-image"
+                onerror="
+                  this.src =
+                    'https://via.placeholder.com/400x500/8b5a2b/ffffff?text=Product+24'
+                "
+              />
+              <span class="stock-badge in-stock">In Stock</span>
+              <div class="product-overlay">
+                <button
+                  class="btn btn-primary btn-small"
+                  onclick="quickView('24')"
+                >
+                  <i class="fas fa-eye"></i> Quick View
+                </button>
+              </div>
+            </div>
+            <div class="product-info">
+              <h3 class="product-name">Original bag</h3>
+              <p class="product-price">₦10,000</p>
+              <p class="product-description">
+                Collector's piece bag with its original code
+              </p>
+              <div class="product-actions">
+                <button
+                  class="btn-add-cart"
+                  onclick="
+                    addToCart('24', 'Original bag', 10000, 'item 24.jpg')
+                  "
+                >
+                  <i class="fas fa-shopping-bag"></i> Add to Cart
+                </button>
+                <button
+                  class="btn-whatsapp"
+                  onclick="orderViaWhatsApp('Original bag', '₦10,000')"
+                >
+                  <i class="fab fa-whatsapp"></i> Order
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer" id="contact">
+      <div class="footer-content">
+        <div class="footer-brand">
+          <h3>Biggy's</h3>
+          <p>
+            Elevating everyday moments through exceptional design and
+            uncompromising quality.
+          </p>
+          <div class="social-links">
+            <a
+              href="https://wa.me/2349164394477"
+              class="social-link"
+              title="WhatsApp"
+              target="_blank"
+            >
+              <i class="fab fa-whatsapp"></i>
+            </a>
+            <a href="#" class="social-link" title="Instagram">
+              <i class="fab fa-instagram"></i>
+            </a>
+            <a
+              href="https://www.tiktok.com/@altocakesnmore?_r=1&_t=ZS-95KlxtuQPu3"
+              class="social-link"
+              title="TikTok"
+            >
+              <i class="fab fa-tiktok"></i>
+            </a>
+          </div>
+        </div>
+
+        <div class="footer-links">
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="#home">Home</a></li>
+            <li><a href="#shop">Shop</a></li>
+            <li><a href="#about">About Us</a></li>
+            <li><a href="admin.html">Admin</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-links">
+          <h4>Customer Care</h4>
+          <ul>
+            <li><a href="#">Shipping Info</a></li>
+            <li><a href="#">Returns</a></li>
+            <li><a href="#">Size Guide</a></li>
+            <li><a href="#">FAQ</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-links">
+          <h4>Contact</h4>
+          <ul>
+            <li>
+              <a href="mailto:Chinenyen286@gmail.com">Chinenyen286@gmail.com</a>
+            </li>
+            <li><a href="tel:+2349164394477">+234 916 439 4477</a></li>
+            <li>Lagos, Nigeria</li>
+            <li>
+              <a
+                href="https://wa.me/2349164394477"
+                class="whatsapp-link"
+                target="_blank"
+              >
+                <i class="fab fa-whatsapp"></i> Chat on WhatsApp
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>
+          &copy; 2026 Biggy's. All rights reserved. Crafted with excellence.
+        </p>
+      </div>
+    </footer>
+
+    <!-- Quick View Modal -->
+    <div class="modal-overlay" id="quickViewModal">
+      <div class="modal-content">
+        <button class="modal-close" onclick="closeQuickView()">
+          <i class="fas fa-times"></i>
+        </button>
+        <div class="modal-body">
+          <img
+            src=""
+            alt="Product Image"
+            class="modal-image"
+            id="modalImage"
+            onerror="
+              this.src =
+                'https://via.placeholder.com/400x500/8b5a2b/ffffff?text=No+Image'
+            "
+          />
+          <div class="modal-details">
+            <h2 class="modal-title" id="modalTitle">Product Name</h2>
+            <p class="modal-price" id="modalPrice">₦0</p>
+            <p class="modal-description" id="modalDescription">
+              Product description goes here.
+            </p>
+            <div class="modal-actions">
+              <button class="btn btn-primary" id="modalAddToCart">
+                <i class="fas fa-shopping-bag"></i> Add to Cart
+              </button>
+              <button class="btn btn-whatsapp-hero" id="modalWhatsApp">
+                <i class="fab fa-whatsapp"></i> Order via WhatsApp
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cart-overlay" id="cartOverlay"></div>
+    <div class="cart-sidebar" id="cartSidebar">
+      <div class="cart-header">
+        <h2>Shopping Cart</h2>
+        <button class="cart-close" id="closeCart">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <div class="cart-items" id="cartItems">
+        <div class="cart-empty">
+          <i
+            class="fas fa-shopping-bag"
+            style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.3"
+          ></i>
+          <p>Your cart is empty</p>
+          <p style="font-size: 0.9rem; margin-top: 0.5rem">
+            Add some luxury items!
+          </p>
+        </div>
+      </div>
+
+      <div class="cart-footer">
+        <div class="cart-total">
+          <span>Total</span>
+          <span class="cart-total-amount" id="cartTotal">₦0.00</span>
+        </div>
+        <button class="btn btn-primary checkout-btn" id="checkoutBtn">
+          <i class="fab fa-whatsapp"></i> Order via WhatsApp
+        </button>
+      </div>
+    </div>
+
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>

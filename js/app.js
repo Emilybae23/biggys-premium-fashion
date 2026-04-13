@@ -1,25 +1,19 @@
-// Import Firebase modules (using CDN imports)
+// Import Firebase modules
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import {
   getFirestore,
   collection,
   onSnapshot,
   addDoc,
-  updateDoc,
   deleteDoc,
   doc,
   serverTimestamp,
   query,
   orderBy,
 } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-import {
-  getAuth,
-  signInWithEmailAndPassword,
-  signOut,
-  onAuthStateChanged,
-} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 
-// YOUR FIREBASE CONFIG
+// Firebase Config
 const firebaseConfig = {
   apiKey: "AIzaSyBvnDrHgiKmxdk6Cja6q0Wj9KqDKbUbUOc",
   authDomain: "biggys-premium-fashion.firebaseapp.com",
@@ -29,686 +23,264 @@ const firebaseConfig = {
   appId: "1:1046832305312:web:9c7e6e7242eac0f32ba5c5",
 };
 
-// Initialize Firebase
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const auth = getAuth(app);
 
-// ==========================================
-// STATE MANAGEMENT
-// ==========================================
-
+// State
 let cart = JSON.parse(localStorage.getItem("biggys_cart")) || [];
 let products = [];
-let unsubscribe = null;
-let currentQuickViewProduct = null;
-
-// Admin State
-let isAdminMode = false;
 let isAdminLoggedIn = false;
+let isAdminMode = false;
 const ADMIN_PASSWORD = "biggy2025";
 
-// ==========================================
-// DOM ELEMENTS
-// ==========================================
-
-let toastContainer, themeToggle, cartBtn, cartSidebar, cartOverlay, closeCart;
-let cartItems, cartTotal, cartCount, checkoutBtn, mobileMenu, navLinks;
-let quickViewModal, modalImage, modalTitle, modalPrice, modalDescription;
-let modalAddToCart, modalWhatsApp, modalClose;
+// DOM Elements cache
+let elements = {};
 
 // ==========================================
 // INITIALIZATION
 // ==========================================
 
 document.addEventListener("DOMContentLoaded", function () {
-  console.log("DOM loaded - Initializing app...");
+  console.log("🛍️ Biggy's Fashion Store - Starting...");
 
-  assignDOMElements();
+  cacheElements();
   initTheme();
   initCart();
-  setupEventListeners();
-  setupMobileMenu();
-  setupScrollAnimations();
-  loadProductsFromFirestore();
-  setupQuickViewListeners();
-  setupAdminPanel();
+  initMobileMenu();
+  initCartSidebar();
+  initAdminPanel();
+  loadProducts();
+
+  console.log("✅ All systems ready!");
 });
 
-function assignDOMElements() {
-  toastContainer = document.getElementById("toastContainer");
-  themeToggle = document.getElementById("themeToggle");
-  cartBtn = document.getElementById("cartBtn");
-  cartSidebar = document.getElementById("cartSidebar");
-  cartOverlay = document.getElementById("cartOverlay");
-  closeCart = document.getElementById("closeCart");
-  cartItems = document.getElementById("cartItems");
-  cartTotal = document.getElementById("cartTotal");
-  cartCount = document.getElementById("cartCount");
-  checkoutBtn = document.getElementById("checkoutBtn");
-  mobileMenu = document.getElementById("mobileMenu");
-  navLinks = document.getElementById("navLinks");
+function cacheElements() {
+  elements = {
+    themeToggle: document.getElementById("themeToggle"),
+    mobileMenu: document.getElementById("mobileMenu"),
+    navLinks: document.getElementById("navLinks"),
+    cartBtn: document.getElementById("cartBtn"),
+    cartSidebar: document.getElementById("cartSidebar"),
+    cartOverlay: document.getElementById("cartOverlay"),
+    closeCart: document.getElementById("closeCart"),
+    cartItems: document.getElementById("cartItems"),
+    cartTotal: document.getElementById("cartTotal"),
+    cartCount: document.getElementById("cartCount"),
+    checkoutBtn: document.getElementById("checkoutBtn"),
+    productsGrid: document.getElementById("productsGrid"),
+    quickViewModal: document.getElementById("quickViewModal"),
+    modalImage: document.getElementById("modalImage"),
+    modalTitle: document.getElementById("modalTitle"),
+    modalPrice: document.getElementById("modalPrice"),
+    modalDescription: document.getElementById("modalDescription"),
+    modalAddToCart: document.getElementById("modalAddToCart"),
+    modalWhatsApp: document.getElementById("modalWhatsApp"),
+    modalClose: document.querySelector(".modal-close"),
+    toastContainer: document.getElementById("toastContainer"),
+  };
 
-  // Quick View Modal Elements
-  quickViewModal = document.getElementById("quickViewModal");
-  modalImage = document.getElementById("modalImage");
-  modalTitle = document.getElementById("modalTitle");
-  modalPrice = document.getElementById("modalPrice");
-  modalDescription = document.getElementById("modalDescription");
-  modalAddToCart = document.getElementById("modalAddToCart");
-  modalWhatsApp = document.getElementById("modalWhatsApp");
-  modalClose = document.querySelector(".modal-close");
-
-  console.log("DOM elements assigned");
+  console.log(
+    "Elements cached:",
+    Object.keys(elements).filter((k) => elements[k]).length,
+    "found",
+  );
 }
 
 // ==========================================
-// THEME MANAGEMENT
+// THEME TOGGLE - WORKING VERSION
 // ==========================================
 
 function initTheme() {
-  const savedTheme = localStorage.getItem("biggys_theme") || "light";
-  document.documentElement.setAttribute("data-theme", savedTheme);
-  updateThemeIcon(savedTheme);
-}
+  const themeToggle = elements.themeToggle;
+  if (!themeToggle) {
+    console.error("Theme toggle not found");
+    return;
+  }
 
-function toggleTheme() {
-  const currentTheme = document.documentElement.getAttribute("data-theme");
-  const newTheme = currentTheme === "light" ? "dark" : "light";
-  document.documentElement.setAttribute("data-theme", newTheme);
-  localStorage.setItem("biggys_theme", newTheme);
-  updateThemeIcon(newTheme);
-  showToast(
-    newTheme === "dark" ? "Dark mode enabled" : "Light mode enabled",
-    "success",
-  );
+  // Get saved theme
+  const savedTheme = localStorage.getItem("biggys_theme") || "light";
+
+  // Apply theme to HTML element (CRITICAL for CSS to work)
+  document.documentElement.setAttribute("data-theme", savedTheme);
+
+  // Update icon
+  updateThemeIcon(savedTheme);
+
+  // Add click event
+  themeToggle.addEventListener("click", function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const currentTheme =
+      document.documentElement.getAttribute("data-theme") || "light";
+    const newTheme = currentTheme === "light" ? "dark" : "light";
+
+    // Apply to HTML element
+    document.documentElement.setAttribute("data-theme", newTheme);
+    localStorage.setItem("biggys_theme", newTheme);
+
+    updateThemeIcon(newTheme);
+    showToast(
+      newTheme === "dark" ? "🌙 Dark mode" : "☀️ Light mode",
+      "success",
+    );
+
+    console.log("Theme changed to:", newTheme);
+  });
+
+  console.log("Theme initialized:", savedTheme);
 }
 
 function updateThemeIcon(theme) {
+  const themeToggle = elements.themeToggle;
   if (!themeToggle) return;
-  const icon = themeToggle.querySelector("i");
-  if (icon) {
-    icon.className = theme === "light" ? "fas fa-moon" : "fas fa-sun";
+
+  let icon = themeToggle.querySelector("i");
+
+  // Create icon if missing
+  if (!icon) {
+    icon = document.createElement("i");
+    themeToggle.appendChild(icon);
   }
+
+  // Set correct icon class
+  icon.className = theme === "light" ? "fas fa-moon" : "fas fa-sun";
+
+  console.log("Icon updated to:", theme === "light" ? "moon" : "sun");
 }
 
 // ==========================================
-// FIREBASE - PRODUCTS
+// MOBILE MENU - WORKING VERSION
 // ==========================================
 
-function loadProductsFromFirestore() {
-  console.log("Loading products from Firestore...");
+function initMobileMenu() {
+  const menuToggle = elements.mobileMenu;
+  const navLinks = elements.navLinks;
 
-  const q = query(collection(db, "products"), orderBy("createdAt", "desc"));
-
-  unsubscribe = onSnapshot(
-    q,
-    (snapshot) => {
-      products = [];
-      snapshot.forEach((doc) => {
-        products.push({ id: doc.id, ...doc.data() });
-      });
-      console.log("Products loaded:", products.length);
-      renderProductsOnPage();
-    },
-    (error) => {
-      console.error("Error loading products:", error);
-      extractProductsFromDOM();
-    },
-  );
-}
-
-function renderProductsOnPage() {
-  const grid = document.getElementById("productsGrid");
-  if (!grid || products.length === 0) {
-    if (grid) {
-      grid.innerHTML = `
-        <div class="loading" style="grid-column: 1/-1; text-align: center; padding: 60px;">
-          <div class="spinner" style="width: 40px; height: 40px; border: 3px solid #e0e0e0; border-top-color: #8b5a2b; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 20px;"></div>
-          <p>No products available yet.</p>
-        </div>
-      `;
-    }
+  if (!menuToggle || !navLinks) {
+    console.error("Mobile menu elements not found:", { menuToggle, navLinks });
     return;
   }
 
-  grid.innerHTML = products
-    .map(
-      (product) => `
-    <article class="product-card" data-product-id="${product.id}">
-      <div class="product-image-wrapper">
-        <img src="${product.image || "https://via.placeholder.com/400x500/8b5a2b/ffffff?text=No+Image"}" 
-             alt="${product.name}" 
-             class="product-image"
-             onerror="this.src='https://via.placeholder.com/400x500/8b5a2b/ffffff?text=No+Image'">
-        <span class="stock-badge in-stock">In Stock</span>
-        <div class="product-overlay">
-          <button class="btn btn-primary btn-small" onclick="window.quickView('${product.id}')">
-            <i class="fas fa-eye"></i> Quick View
-          </button>
-        </div>
-      </div>
-      <div class="product-info">
-        <h3 class="product-name">${product.name}</h3>
-        <p class="product-price">₦${(product.price || 0).toLocaleString()}</p>
-        <p class="product-description">${product.description || ""}</p>
-        <div class="product-actions">
-          <button class="btn-add-cart" onclick="window.addToCart('${product.id}', '${product.name.replace(/'/g, "\\'")}', ${product.price || 0}, '${product.image || ""}')">
-            <i class="fas fa-shopping-bag"></i> Add to Cart
-          </button>
-          <button class="btn-whatsapp" onclick="window.orderViaWhatsApp('${product.name.replace(/'/g, "\\'")}', '₦${(product.price || 0).toLocaleString()}')">
-            <i class="fab fa-whatsapp"></i> Order
-          </button>
-        </div>
-      </div>
-    </article>
-  `,
-    )
-    .join("");
-}
+  // Toggle menu on click
+  menuToggle.addEventListener("click", function (e) {
+    e.preventDefault();
+    e.stopPropagation();
 
-function extractProductsFromDOM() {
-  const productCards = document.querySelectorAll(".product-card");
-  products = Array.from(productCards).map((card) => {
-    const id = card.dataset.productId;
-    const nameEl = card.querySelector(".product-name");
-    const priceEl = card.querySelector(".product-price");
-    const imageEl = card.querySelector(".product-image");
-    const descEl = card.querySelector(".product-description");
+    const isActive = this.classList.contains("active");
 
-    const priceText = priceEl ? priceEl.textContent : "₦0";
-    const price = parseInt(priceText.replace(/[^0-9]/g, "")) || 0;
-
-    return {
-      id: id,
-      name: nameEl ? nameEl.textContent : "Unknown",
-      price: price,
-      image: imageEl ? imageEl.src : "",
-      description: descEl ? descEl.textContent : "",
-    };
-  });
-  console.log("Products extracted from DOM:", products.length);
-}
-
-// ==========================================
-// ADMIN PANEL FUNCTIONS
-// ==========================================
-
-function setupAdminPanel() {
-  createAdminStyles();
-  createAdminButton();
-  setupAdminKeyboardShortcut();
-}
-
-function createAdminStyles() {
-  const styles = document.createElement("style");
-  styles.textContent = `
-    .admin-panel {
-      position: fixed;
-      bottom: 100px;
-      right: 20px;
-      z-index: 9999;
-      font-family: 'Poppins', sans-serif;
-    }
-    .admin-btn-floating {
-      width: 60px;
-      height: 60px;
-      border-radius: 50%;
-      background: #8b5a2b;
-      color: white;
-      border: none;
-      cursor: pointer;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
-      font-size: 1.5rem;
-      transition: all 0.3s ease;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .admin-btn-floating:hover {
-      transform: scale(1.1);
-      background: #6b4423;
-    }
-    .admin-controls {
-      display: none;
-      position: absolute;
-      bottom: 70px;
-      right: 0;
-      background: white;
-      padding: 20px;
-      border-radius: 15px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-      width: 320px;
-      max-height: 80vh;
-      overflow-y: auto;
-    }
-    .admin-controls.active {
-      display: block;
-    }
-    .admin-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 15px;
-      padding-bottom: 10px;
-      border-bottom: 2px solid #8b5a2b;
-    }
-    .admin-header h3 {
-      margin: 0;
-      color: #8b5a2b;
-      font-family: 'Playfair Display', serif;
-    }
-    .admin-btn {
-      background: #8b5a2b;
-      color: white;
-      border: none;
-      padding: 10px 15px;
-      border-radius: 8px;
-      cursor: pointer;
-      width: 100%;
-      margin: 5px 0;
-      font-size: 0.9rem;
-      transition: all 0.3s;
-      font-family: 'Poppins', sans-serif;
-    }
-    .admin-btn:hover {
-      background: #6b4423;
-    }
-    .admin-btn.danger {
-      background: #dc3545;
-    }
-    .admin-btn.danger:hover {
-      background: #c82333;
-    }
-    .admin-btn.success {
-      background: #28a745;
-    }
-    .admin-btn.success:hover {
-      background: #218838;
-    }
-    .admin-btn.secondary {
-      background: #6c757d;
-    }
-    .admin-btn.secondary:hover {
-      background: #5a6268;
-    }
-    .add-product-form {
-      display: none;
-      margin-top: 15px;
-      padding-top: 15px;
-      border-top: 1px solid #ddd;
-    }
-    .add-product-form.active {
-      display: block;
-    }
-    .add-product-form input,
-    .add-product-form textarea,
-    .add-product-form select {
-      width: 100%;
-      padding: 8px;
-      margin: 5px 0;
-      border: 1px solid #ddd;
-      border-radius: 5px;
-      font-family: 'Poppins', sans-serif;
-      font-size: 0.9rem;
-    }
-    .add-product-form label {
-      font-size: 0.85rem;
-      color: #555;
-      font-weight: 500;
-    }
-    .delete-btn {
-      display: none;
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      background: #dc3545;
-      color: white;
-      border: none;
-      width: 35px;
-      height: 35px;
-      border-radius: 50%;
-      cursor: pointer;
-      z-index: 10;
-      font-size: 1rem;
-      align-items: center;
-      justify-content: center;
-    }
-    .delete-btn:hover {
-      background: #c82333;
-      transform: scale(1.1);
-    }
-    .admin-mode .delete-btn {
-      display: flex;
-    }
-    .admin-mode .product-card {
-      position: relative;
-      border: 2px dashed #8b5a2b;
-    }
-    .login-form {
-      text-align: center;
-    }
-    .login-form input {
-      width: 100%;
-      padding: 10px;
-      margin: 10px 0;
-      border: 1px solid #ddd;
-      border-radius: 5px;
-      font-family: 'Poppins', sans-serif;
-    }
-    .admin-stats {
-      background: #f8f9fa;
-      padding: 10px;
-      border-radius: 8px;
-      margin: 10px 0;
-      font-size: 0.9rem;
-    }
-    .admin-stats strong {
-      color: #8b5a2b;
-    }
-    .close-admin {
-      background: none;
-      border: none;
-      cursor: pointer;
-      font-size: 1.2rem;
-      color: #dc3545;
-    }
-  `;
-  document.head.appendChild(styles);
-}
-
-function createAdminButton() {
-  const panel = document.createElement("div");
-  panel.className = "admin-panel";
-  panel.innerHTML = `
-    
-    
-      
-      <div id="adminDashboard" style="display: none;">
-        <div class="admin-header">
-          <h3>⚙️ Admin Panel</h3>
-          <button class="close-admin" onclick="window.adminLogout()" title="Logout">
-            <i class="fas fa-sign-out-alt"></i>
-          </button>
-        </div>
-        
-        <div class="admin-stats">
-          <div>Total Products: <strong id="adminProductCount">0</strong></div>
-          <div>Edit Mode: <strong id="adminModeStatus" style="color: #dc3545;">OFF</strong></div>
-        </div>
-        
-        <button class="admin-btn" onclick="window.toggleAdminMode()">
-          <i class="fas fa-edit"></i> Toggle Edit Mode
-        </button>
-        
-        <button class="admin-btn success" onclick="window.toggleAddProductForm()">
-          <i class="fas fa-plus"></i> Add New Product
-        </button>
-        
-        <button class="admin-btn secondary" onclick="window.refreshProducts()">
-          <i class="fas fa-sync"></i> Refresh from Firebase
-        </button>
-        
-        <div class="add-product-form" id="addProductForm">
-          <h4 style="margin: 10px 0; color: #8b5a2b; font-family: 'Playfair Display', serif;">Add New Product</h4>
-          
-          <label>Product Name:</label>
-          <input type="text" id="newProductName" placeholder="e.g., Luxury Leather Bag">
-          
-          <label>Price (₦):</label>
-          <input type="number" id="newProductPrice" placeholder="25000">
-          
-          <label>Description:</label>
-          <textarea id="newProductDesc" rows="2" placeholder="Short description..."></textarea>
-          
-          <label>Image URL:</label>
-          <input type="text" id="newProductImage" placeholder="https://... or item 25.jpg">
-          
-          <label>Stock Status:</label>
-          <select id="newProductStock">
-            <option value="in-stock">In Stock</option>
-            <option value="low-stock">Low Stock</option>
-            <option value="out-of-stock">Out of Stock</option>
-          </select>
-          
-          <button class="admin-btn success" onclick="window.addNewProduct()" style="margin-top: 10px;">
-            <i class="fas fa-save"></i> Save to Firebase
-          </button>
-        </div>
-      </div>
-    </div>
-  `;
-  document.body.appendChild(panel);
-
-  // Toggle panel
-  document.getElementById("adminToggle").addEventListener("click", function () {
-    document.getElementById("adminControls").classList.toggle("active");
-  });
-}
-
-function setupAdminKeyboardShortcut() {
-  document.addEventListener("keydown", function (e) {
-    if (e.ctrlKey && e.shiftKey && e.key === "A") {
-      e.preventDefault();
-      document.getElementById("adminControls").classList.toggle("active");
+    if (isActive) {
+      this.classList.remove("active");
+      navLinks.classList.remove("active");
+      console.log("Menu closed");
+    } else {
+      this.classList.add("active");
+      navLinks.classList.add("active");
+      console.log("Menu opened");
     }
   });
-}
 
-// Admin Login
-window.adminLogin = function () {
-  const input = document.getElementById("adminPasswordInput").value;
-  if (input === ADMIN_PASSWORD) {
-    isAdminLoggedIn = true;
-    document.getElementById("adminLoginSection").style.display = "none";
-    document.getElementById("adminDashboard").style.display = "block";
-    updateAdminStats();
-    showToast("✅ Admin access granted!", "success");
-  } else {
-    showToast("❌ Incorrect password!", "error");
-  }
-};
+  // Close menu when clicking links
+  navLinks.querySelectorAll("a").forEach(function (link) {
+    link.addEventListener("click", function () {
+      menuToggle.classList.remove("active");
+      navLinks.classList.remove("active");
+    });
+  });
 
-// Admin Logout
-window.adminLogout = function () {
-  isAdminLoggedIn = false;
-  if (isAdminMode) window.toggleAdminMode();
-  document.getElementById("adminLoginSection").style.display = "block";
-  document.getElementById("adminDashboard").style.display = "none";
-  document.getElementById("adminPasswordInput").value = "";
-  document.getElementById("adminControls").classList.remove("active");
-};
-
-// Toggle Edit Mode (Delete buttons)
-window.toggleAdminMode = function () {
-  if (!isAdminLoggedIn) {
-    showToast("Please login first!", "error");
-    return;
-  }
-
-  isAdminMode = !isAdminMode;
-  document.body.classList.toggle("admin-mode", isAdminMode);
-
-  const statusEl = document.getElementById("adminModeStatus");
-  statusEl.textContent = isAdminMode ? "ON" : "OFF";
-  statusEl.style.color = isAdminMode ? "#28a745" : "#dc3545";
-
-  if (isAdminMode) {
-    addDeleteButtonsToProducts();
-    showToast("📝 Edit mode enabled. Click ❌ to delete products.", "success");
-  } else {
-    removeDeleteButtonsFromProducts();
-  }
-};
-
-function addDeleteButtonsToProducts() {
-  document.querySelectorAll(".product-card").forEach((card) => {
-    if (!card.querySelector(".delete-btn")) {
-      const btn = document.createElement("button");
-      btn.className = "delete-btn";
-      btn.innerHTML = '<i class="fas fa-trash"></i>';
-      btn.title = "Delete this product";
-      btn.onclick = function () {
-        deleteProduct(card.dataset.productId, card);
-      };
-      card.appendChild(btn);
+  // Close when clicking outside
+  document.addEventListener("click", function (e) {
+    if (!menuToggle.contains(e.target) && !navLinks.contains(e.target)) {
+      menuToggle.classList.remove("active");
+      navLinks.classList.remove("active");
     }
   });
-}
 
-function removeDeleteButtonsFromProducts() {
-  document.querySelectorAll(".delete-btn").forEach((btn) => btn.remove());
-}
+  // Close on resize to desktop
+  window.addEventListener("resize", function () {
+    if (window.innerWidth > 768) {
+      menuToggle.classList.remove("active");
+      navLinks.classList.remove("active");
+    }
+  });
 
-// Delete Product from Firebase
-async function deleteProduct(productId, cardElement) {
-  if (!confirm("Are you sure you want to delete this product?")) return;
-
-  try {
-    await deleteDoc(doc(db, "products", productId));
-    cardElement.style.transform = "scale(0.8)";
-    cardElement.style.opacity = "0";
-    setTimeout(() => {
-      cardElement.remove();
-      updateAdminStats();
-    }, 300);
-    showToast("🗑️ Product deleted from Firebase!", "success");
-  } catch (error) {
-    console.error("Error deleting product:", error);
-    showToast("❌ Failed to delete product", "error");
-  }
-}
-
-// Toggle Add Product Form
-window.toggleAddProductForm = function () {
-  if (!isAdminLoggedIn) {
-    showToast("Please login first!", "error");
-    return;
-  }
-  document.getElementById("addProductForm").classList.toggle("active");
-};
-
-// Add New Product to Firebase
-window.addNewProduct = async function () {
-  const name = document.getElementById("newProductName").value.trim();
-  const price = parseInt(document.getElementById("newProductPrice").value);
-  const description = document.getElementById("newProductDesc").value.trim();
-  const image = document.getElementById("newProductImage").value.trim();
-  const stock = document.getElementById("newProductStock").value;
-
-  if (!name || !price) {
-    showToast("❌ Please fill in name and price!", "error");
-    return;
-  }
-
-  try {
-    const newProduct = {
-      name: name,
-      price: price,
-      description: description || "Premium quality product",
-      image:
-        image ||
-        "https://via.placeholder.com/400x500/8b5a2b/ffffff?text=" +
-          encodeURIComponent(name),
-      stockStatus: stock,
-      createdAt: serverTimestamp(),
-    };
-
-    await addDoc(collection(db, "products"), newProduct);
-
-    // Clear form
-    document.getElementById("newProductName").value = "";
-    document.getElementById("newProductPrice").value = "";
-    document.getElementById("newProductDesc").value = "";
-    document.getElementById("newProductImage").value = "";
-    document.getElementById("newProductStock").value = "in-stock";
-    document.getElementById("addProductForm").classList.remove("active");
-
-    showToast(`✅ "${name}" added to Firebase!`, "success");
-    updateAdminStats();
-  } catch (error) {
-    console.error("Error adding product:", error);
-    showToast("❌ Failed to add product", "error");
-  }
-};
-
-// Refresh Products
-window.refreshProducts = function () {
-  loadProductsFromFirestore();
-  showToast("🔄 Products refreshed!", "success");
-};
-
-function updateAdminStats() {
-  const count = document.querySelectorAll(".product-card").length;
-  const countEl = document.getElementById("adminProductCount");
-  if (countEl) countEl.textContent = count;
+  console.log("Mobile menu initialized");
 }
 
 // ==========================================
-// QUICK VIEW MODAL
+// CART SIDEBAR - WORKING VERSION
 // ==========================================
 
-function quickView(productId) {
-  console.log("Quick view for product:", productId);
+function initCartSidebar() {
+  const cartBtn = elements.cartBtn;
+  const cartSidebar = elements.cartSidebar;
+  const cartOverlay = elements.cartOverlay;
+  const closeCart = elements.closeCart;
+  const checkoutBtn = elements.checkoutBtn;
 
-  const product = products.find((p) => p.id === productId);
-  if (!product) {
-    showToast("Product not found", "error");
+  if (!cartBtn || !cartSidebar || !cartOverlay) {
+    console.error("Cart elements not found");
     return;
   }
 
-  currentQuickViewProduct = product;
+  // Open cart
+  cartBtn.addEventListener("click", function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    openCart();
+  });
 
-  // Populate modal
-  modalImage.src =
-    product.image ||
-    "https://via.placeholder.com/400x500/8b5a2b/ffffff?text=No+Image";
-  modalTitle.textContent = product.name;
-  modalPrice.textContent = "₦" + (product.price || 0).toLocaleString();
-  modalDescription.textContent =
-    product.description || "No description available.";
+  // Close cart button
+  if (closeCart) {
+    closeCart.addEventListener("click", closeCartSidebar);
+  }
 
-  // Setup button actions
-  modalAddToCart.onclick = () => {
-    addToCart(product.id, product.name, product.price, product.image);
-    closeQuickView();
-  };
-
-  modalWhatsApp.onclick = () => {
-    orderViaWhatsApp(product.name, "₦" + (product.price || 0).toLocaleString());
-  };
-
-  // Show modal
-  quickViewModal.classList.add("active");
-  document.body.style.overflow = "hidden";
-}
-
-function closeQuickView() {
-  quickViewModal.classList.remove("active");
-  document.body.style.overflow = "";
-  currentQuickViewProduct = null;
-}
-
-function setupQuickViewListeners() {
   // Close on overlay click
-  quickViewModal.addEventListener("click", (e) => {
-    if (e.target === quickViewModal) {
-      closeQuickView();
-    }
-  });
+  cartOverlay.addEventListener("click", closeCartSidebar);
 
-  // Close on X button
-  if (modalClose) {
-    modalClose.addEventListener("click", closeQuickView);
+  // Checkout button
+  if (checkoutBtn) {
+    checkoutBtn.addEventListener("click", checkoutViaWhatsApp);
   }
 
   // Close on Escape key
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && quickViewModal.classList.contains("active")) {
-      closeQuickView();
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      closeCartSidebar();
     }
   });
+
+  console.log("Cart sidebar initialized");
 }
+
+function openCart() {
+  const cartSidebar = elements.cartSidebar;
+  const cartOverlay = elements.cartOverlay;
+
+  if (cartSidebar && cartOverlay) {
+    cartSidebar.classList.add("active");
+    cartOverlay.classList.add("active");
+    document.body.style.overflow = "hidden";
+    console.log("Cart opened");
+  }
+}
+
+window.openCart = openCart;
+
+function closeCartSidebar() {
+  const cartSidebar = elements.cartSidebar;
+  const cartOverlay = elements.cartOverlay;
+
+  if (cartSidebar && cartOverlay) {
+    cartSidebar.classList.remove("active");
+    cartOverlay.classList.remove("active");
+    document.body.style.overflow = "";
+    console.log("Cart closed");
+  }
+}
+
+window.closeCartSidebar = closeCartSidebar;
 
 // ==========================================
 // CART FUNCTIONALITY
@@ -718,41 +290,33 @@ function initCart() {
   updateCartUI();
 }
 
-function addToCart(productId, name, price, image) {
-  console.log("Adding to cart:", { productId, name, price });
-
+window.addToCart = function (productId, name, price, image) {
   const existingItem = cart.find((item) => item.id === productId);
 
   if (existingItem) {
     existingItem.quantity += 1;
     showToast(name + " quantity updated!", "success");
   } else {
-    cart.push({
-      id: productId,
-      name: name,
-      price: price,
-      image: image,
-      quantity: 1,
-    });
+    cart.push({ id: productId, name, price, image, quantity: 1 });
     showToast(name + " added to cart!", "success");
   }
 
   saveCart();
   updateCartUI();
   openCart();
-}
+};
 
-function removeFromCart(productId) {
+window.removeFromCart = function (productId) {
   const item = cart.find((item) => item.id === productId);
   const itemName = item ? item.name : "Item";
 
   cart = cart.filter((item) => item.id !== productId);
   saveCart();
   updateCartUI();
-  showToast(itemName + " removed from cart", "success");
-}
+  showToast(itemName + " removed", "success");
+};
 
-function updateQuantity(productId, change) {
+window.updateQuantity = function (productId, change) {
   const item = cart.find((item) => item.id === productId);
   if (!item) return;
 
@@ -763,13 +327,17 @@ function updateQuantity(productId, change) {
     saveCart();
     updateCartUI();
   }
-}
+};
 
 function saveCart() {
   localStorage.setItem("biggys_cart", JSON.stringify(cart));
 }
 
 function updateCartUI() {
+  const cartCount = elements.cartCount;
+  const cartItems = elements.cartItems;
+  const cartTotal = elements.cartTotal;
+
   if (!cartCount || !cartItems || !cartTotal) return;
 
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
@@ -794,12 +362,12 @@ function updateCartUI() {
           <div class="cart-item-name">${item.name}</div>
           <div class="cart-item-price">₦${item.price.toLocaleString()}</div>
           <div class="cart-item-controls">
-            <button class="qty-btn" onclick="window.updateQuantity('${item.id}', -1)">-</button>
+            <button class="qty-btn" onclick="updateQuantity('${item.id}', -1)">-</button>
             <span>${item.quantity}</span>
-            <button class="qty-btn" onclick="window.updateQuantity('${item.id}', 1)">+</button>
+            <button class="qty-btn" onclick="updateQuantity('${item.id}', 1)">+</button>
           </div>
         </div>
-        <button class="remove-item" onclick="window.removeFromCart('${item.id}')" title="Remove from cart">
+        <button class="remove-item" onclick="removeFromCart('${item.id}')" title="Remove">
           <i class="fas fa-times"></i>
         </button>
       </div>
@@ -812,161 +380,421 @@ function updateCartUI() {
   cartTotal.textContent = "₦" + total.toLocaleString();
 }
 
-function openCart() {
-  if (!cartSidebar || !cartOverlay) return;
-  cartSidebar.classList.add("active");
-  cartOverlay.classList.add("active");
-  document.body.style.overflow = "hidden";
+// ==========================================
+// FIREBASE PRODUCTS
+// ==========================================
+
+function loadProducts() {
+  const q = query(collection(db, "products"), orderBy("createdAt", "desc"));
+
+  onSnapshot(
+    q,
+    (snapshot) => {
+      products = [];
+      snapshot.forEach((doc) => {
+        products.push({ id: doc.id, ...doc.data() });
+      });
+      renderProducts();
+      updateAdminStats();
+    },
+    (error) => {
+      console.error("Error loading products:", error);
+      showToast("Failed to load products", "error");
+    },
+  );
 }
 
-function closeCartSidebar() {
-  if (!cartSidebar || !cartOverlay) return;
-  cartSidebar.classList.remove("active");
-  cartOverlay.classList.remove("active");
-  document.body.style.overflow = "";
+function renderProducts() {
+  const grid = elements.productsGrid;
+  if (!grid) return;
+
+  if (products.length === 0) {
+    grid.innerHTML = `
+      <div class="loading" style="grid-column: 1/-1; text-align: center; padding: 60px;">
+        <div class="spinner"></div>
+        <p>No products available yet.</p>
+      </div>
+    `;
+    return;
+  }
+
+  grid.innerHTML = products
+    .map(
+      (product) => `
+    <article class="product-card" data-product-id="${product.id}">
+      <div class="product-image-wrapper">
+        <img src="${product.image || "https://via.placeholder.com/400x500/8b5a2b/ffffff?text=No+Image"}" 
+             alt="${product.name}" 
+             class="product-image"
+             onerror="this.src='https://via.placeholder.com/400x500/8b5a2b/ffffff?text=No+Image'">
+        <span class="stock-badge ${product.stockStatus || "in-stock"}">${getStockLabel(product.stockStatus)}</span>
+        <div class="product-overlay">
+          <button class="btn btn-primary btn-small" onclick="quickView('${product.id}')">
+            <i class="fas fa-eye"></i> Quick View
+          </button>
+        </div>
+        <button class="delete-btn" onclick="deleteProduct('${product.id}')" title="Delete">
+          <i class="fas fa-trash"></i>
+        </button>
+      </div>
+      <div class="product-info">
+        <h3 class="product-name">${product.name}</h3>
+        <p class="product-price">₦${(product.price || 0).toLocaleString()}</p>
+        <p class="product-description">${product.description || ""}</p>
+        <div class="product-actions">
+          <button class="btn-add-cart" onclick="addToCart('${product.id}', '${escapeString(product.name)}', ${product.price || 0}, '${product.image || ""}')" ${product.stockStatus === "out-of-stock" ? "disabled" : ""}>
+            <i class="fas fa-shopping-bag"></i> ${product.stockStatus === "out-of-stock" ? "Out of Stock" : "Add to Cart"}
+          </button>
+          <button class="btn-whatsapp" onclick="orderViaWhatsApp('${escapeString(product.name)}', '₦${(product.price || 0).toLocaleString()}')">
+            <i class="fab fa-whatsapp"></i> Order
+          </button>
+        </div>
+      </div>
+    </article>
+  `,
+    )
+    .join("");
+}
+
+function getStockLabel(status) {
+  const labels = {
+    "in-stock": "In Stock",
+    "low-stock": "Low Stock",
+    "out-of-stock": "Out of Stock",
+  };
+  return labels[status] || "In Stock";
+}
+
+function escapeString(str) {
+  return str ? str.replace(/'/g, "\\'") : "";
+}
+
+// ==========================================
+// QUICK VIEW MODAL
+// ==========================================
+
+window.quickView = function (productId) {
+  const product = products.find((p) => p.id === productId);
+  if (!product) return;
+
+  const modal = elements.quickViewModal;
+  if (!modal) return;
+
+  elements.modalImage.src =
+    product.image ||
+    "https://via.placeholder.com/400x500/8b5a2b/ffffff?text=No+Image";
+  elements.modalTitle.textContent = product.name;
+  elements.modalPrice.textContent = "₦" + (product.price || 0).toLocaleString();
+  elements.modalDescription.textContent =
+    product.description || "No description available.";
+
+  elements.modalAddToCart.onclick = () => {
+    if (product.stockStatus !== "out-of-stock") {
+      addToCart(product.id, product.name, product.price, product.image);
+      closeQuickView();
+    } else {
+      showToast("Out of stock", "error");
+    }
+  };
+
+  elements.modalWhatsApp.onclick = () => {
+    orderViaWhatsApp(product.name, "₦" + (product.price || 0).toLocaleString());
+  };
+
+  modal.classList.add("active");
+  document.body.style.overflow = "hidden";
+};
+
+window.closeQuickView = function () {
+  const modal = elements.quickViewModal;
+  if (modal) {
+    modal.classList.remove("active");
+    document.body.style.overflow = "";
+  }
+};
+
+// ==========================================
+// ADMIN PANEL - FIXED VERSION
+// ==========================================
+
+function initAdminPanel() {
+  if (document.querySelector(".admin-panel")) return;
+
+  const panel = document.createElement("div");
+  panel.className = "admin-panel";
+  panel.innerHTML = `
+    <button class="admin-btn-floating" id="adminToggle" title="Admin Panel">
+      <i class="fas fa-cog"></i>
+    </button>
+    <div class="admin-controls" id="adminControls">
+      <div id="adminLoginSection">
+        <h4 style="margin: 0 0 15px; color: #8b5a2b;">🔐 Admin Access</h4>
+        <input type="password" id="adminPasswordInput" placeholder="Enter password" style="width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 8px;">
+        <button class="admin-btn" onclick="adminLogin()">
+          <i class="fas fa-sign-in-alt"></i> Login
+        </button>
+      </div>
+      <div id="adminDashboard" style="display: none;">
+        <div class="admin-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+          <h4 style="margin: 0; color: #8b5a2b;">⚙️ Admin Panel</h4>
+          <button class="close-admin" onclick="adminLogout()" style="background: none; border: none; cursor: pointer; font-size: 1.2rem; color: #dc3545;">
+            <i class="fas fa-sign-out-alt"></i>
+          </button>
+        </div>
+        <div class="admin-stats" style="display: flex; gap: 15px; margin-bottom: 15px; font-size: 0.9rem;">
+          <div>Products: <strong id="adminProductCount">0</strong></div>
+          <div>Edit: <strong id="adminModeStatus" style="color: #dc3545;">OFF</strong></div>
+        </div>
+        <button class="admin-btn" onclick="toggleAdminMode()">
+          <i class="fas fa-edit"></i> Edit Mode
+        </button>
+        <button class="admin-btn success" onclick="toggleAddProductForm()" style="margin-top: 8px;">
+          <i class="fas fa-plus"></i> Add Product
+        </button>
+        <button class="admin-btn secondary" onclick="refreshProducts()" style="margin-top: 8px;">
+          <i class="fas fa-sync"></i> Refresh
+        </button>
+        <div class="add-product-form" id="addProductForm" style="display: none; margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">
+          <h4 style="margin: 0 0 10px; color: #8b5a2b; font-size: 1rem;">Add Product</h4>
+          <input type="text" id="newProductName" placeholder="Product Name" style="width: 100%; padding: 8px; margin-bottom: 8px; border: 1px solid #ddd; border-radius: 6px;">
+          <input type="number" id="newProductPrice" placeholder="Price (₦)" style="width: 100%; padding: 8px; margin-bottom: 8px; border: 1px solid #ddd; border-radius: 6px;">
+          <textarea id="newProductDesc" rows="2" placeholder="Description" style="width: 100%; padding: 8px; margin-bottom: 8px; border: 1px solid #ddd; border-radius: 6px; resize: vertical;"></textarea>
+          <input type="text" id="newProductImage" placeholder="Image URL" style="width: 100%; padding: 8px; margin-bottom: 8px; border: 1px solid #ddd; border-radius: 6px;">
+          <select id="newProductStock" style="width: 100%; padding: 8px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 6px;">
+            <option value="in-stock">In Stock</option>
+            <option value="low-stock">Low Stock</option>
+            <option value="out-of-stock">Out of Stock</option>
+          </select>
+          <button class="admin-btn success" onclick="addNewProduct()" style="width: 100%;">
+            <i class="fas fa-save"></i> Save Product
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(panel);
+
+  // Event listeners
+  document.getElementById("adminToggle").addEventListener("click", function () {
+    document.getElementById("adminControls").classList.toggle("active");
+  });
+
+  // Keyboard shortcut: Ctrl+Shift+A
+  document.addEventListener("keydown", function (e) {
+    if (e.ctrlKey && e.shiftKey && e.key === "A") {
+      e.preventDefault();
+      const controls = document.getElementById("adminControls");
+      if (controls) controls.classList.toggle("active");
+    }
+  });
+
+  console.log("Admin panel initialized");
+}
+
+window.adminLogin = function () {
+  const input = document.getElementById("adminPasswordInput").value;
+  if (input === ADMIN_PASSWORD) {
+    isAdminLoggedIn = true;
+    document.getElementById("adminLoginSection").style.display = "none";
+    document.getElementById("adminDashboard").style.display = "block";
+    updateAdminStats();
+    showToast("✅ Admin access granted!", "success");
+  } else {
+    showToast("❌ Wrong password!", "error");
+  }
+};
+
+window.adminLogout = function () {
+  isAdminLoggedIn = false;
+  if (isAdminMode) toggleAdminMode();
+  document.getElementById("adminLoginSection").style.display = "block";
+  document.getElementById("adminDashboard").style.display = "none";
+  document.getElementById("adminPasswordInput").value = "";
+  document.getElementById("adminControls").classList.remove("active");
+};
+
+window.toggleAdminMode = function () {
+  if (!isAdminLoggedIn) {
+    showToast("Login first!", "error");
+    return;
+  }
+  isAdminMode = !isAdminMode;
+  document.body.classList.toggle("admin-mode", isAdminMode);
+  const statusEl = document.getElementById("adminModeStatus");
+  statusEl.textContent = isAdminMode ? "ON" : "OFF";
+  statusEl.style.color = isAdminMode ? "#28a745" : "#dc3545";
+  showToast(isAdminMode ? "Edit mode ON" : "Edit mode OFF", "success");
+};
+
+window.deleteProduct = async function (productId) {
+  if (!isAdminLoggedIn) {
+    showToast("Login to delete", "error");
+    return;
+  }
+  if (!confirm("Delete this product?")) return;
+  try {
+    await deleteDoc(doc(db, "products", productId));
+    showToast("🗑️ Deleted!", "success");
+  } catch (error) {
+    console.error(error);
+    showToast("❌ Failed to delete", "error");
+  }
+};
+
+window.toggleAddProductForm = function () {
+  if (!isAdminLoggedIn) {
+    showToast("Login first!", "error");
+    return;
+  }
+  const form = document.getElementById("addProductForm");
+  if (form) {
+    form.style.display = form.style.display === "none" ? "block" : "none";
+  }
+};
+
+window.addNewProduct = async function () {
+  const name = document.getElementById("newProductName").value.trim();
+  const price = parseInt(document.getElementById("newProductPrice").value);
+  const description = document.getElementById("newProductDesc").value.trim();
+  const image = document.getElementById("newProductImage").value.trim();
+  const stock = document.getElementById("newProductStock").value;
+
+  if (!name || !price) {
+    showToast("❌ Fill name and price!", "error");
+    return;
+  }
+
+  try {
+    await addDoc(collection(db, "products"), {
+      name,
+      price,
+      description: description || "Premium product",
+      image:
+        image ||
+        "https://via.placeholder.com/400x500/8b5a2b/ffffff?text=" +
+          encodeURIComponent(name),
+      stockStatus: stock,
+      createdAt: serverTimestamp(),
+    });
+
+    document.getElementById("newProductName").value = "";
+    document.getElementById("newProductPrice").value = "";
+    document.getElementById("newProductDesc").value = "";
+    document.getElementById("newProductImage").value = "";
+    document.getElementById("newProductStock").value = "in-stock";
+    document.getElementById("addProductForm").style.display = "none";
+
+    showToast(`✅ "${name}" added!`, "success");
+  } catch (error) {
+    console.error(error);
+    showToast("❌ Failed to add", "error");
+  }
+};
+
+window.refreshProducts = function () {
+  loadProducts();
+  showToast("🔄 Refreshed!", "success");
+};
+
+function updateAdminStats() {
+  const countEl = document.getElementById("adminProductCount");
+  if (countEl) countEl.textContent = products.length;
 }
 
 // ==========================================
 // WHATSAPP INTEGRATION
 // ==========================================
 
-function orderViaWhatsApp(productName, productPrice) {
-  console.log("Ordering via WhatsApp:", { productName, productPrice });
+window.orderViaWhatsApp = function (productName, productPrice) {
+  const message = `Hello Biggy's! I'm interested in ordering:
 
-  const message =
-    "Hello Biggy's! I'm interested in ordering:\n\n" +
-    "*Product:* " +
-    productName +
-    "\n" +
-    "*Price:* " +
-    productPrice +
-    "\n" +
-    "*Quantity:* 1\n\n" +
-    "Please confirm availability. Thank you!";
+*Product:* ${productName}
+*Price:* ${productPrice}
+*Quantity:* 1
 
-  const encodedMessage = encodeURIComponent(message);
-  window.open("https://wa.me/2349164394477?text=" + encodedMessage, "_blank");
-}
+Please confirm availability. Thank you!`;
+
+  window.open(
+    "https://wa.me/2349164394477?text=" + encodeURIComponent(message),
+    "_blank",
+  );
+};
 
 function checkoutViaWhatsApp() {
   if (cart.length === 0) {
-    showToast("Your cart is empty!", "error");
+    showToast("Cart is empty!", "error");
     return;
   }
 
-  let message = "Hello Biggy's! I'd like to place an order:\n\n";
+  let message = "Hello Biggy's! I'd like to order the following items:";
   let total = 0;
 
   cart.forEach((item, index) => {
     const itemTotal = item.price * item.quantity;
     total += itemTotal;
-    message += index + 1 + ". *" + item.name + "*\n";
-    message += "   Price: ₦" + item.price.toLocaleString() + "\n";
-    message += "   Qty: " + item.quantity + "\n";
-    message += "   Subtotal: ₦" + itemTotal.toLocaleString() + "\n\n";
+    message += `${index + 1}. *${item.name}*
+`;
+    message += `   ₦${item.price.toLocaleString()} x ${item.quantity} = ₦${itemTotal.toLocaleString()}
+
+`;
   });
 
-  message += "*Total: ₦" + total.toLocaleString() + "*\n\n";
-  message += "Please confirm my order. Thank you!";
+  message += `*Total: ₦${total.toLocaleString()}*
 
-  const encodedMessage = encodeURIComponent(message);
-  window.open("https://wa.me/2349164394477?text=" + encodedMessage, "_blank");
+`;
+  message += "Please confirm. Thank you!";
+
+  window.open(
+    "https://wa.me/2349164394477?text=" + encodeURIComponent(message),
+    "_blank",
+  );
 }
 
 // ==========================================
 // TOAST NOTIFICATIONS
 // ==========================================
 
-function showToast(message, type) {
-  if (!toastContainer) {
-    toastContainer = document.createElement("div");
-    toastContainer.className = "toast-container";
-    toastContainer.id = "toastContainer";
-    document.body.appendChild(toastContainer);
+function showToast(message, type = "info") {
+  let container = elements.toastContainer;
+
+  if (!container) {
+    container = document.createElement("div");
+    container.className = "toast-container";
+    container.id = "toastContainer";
+    document.body.appendChild(container);
+    elements.toastContainer = container;
   }
 
   const toast = document.createElement("div");
   toast.className = "toast " + type;
 
-  let icon = "fa-info-circle";
-  if (type === "success") icon = "fa-check-circle";
-  if (type === "error") icon = "fa-exclamation-circle";
+  const icons = {
+    success: "fa-check-circle",
+    error: "fa-exclamation-circle",
+    info: "fa-info-circle",
+  };
+  toast.innerHTML = `<i class="fas ${icons[type]}"></i><span>${message}</span>`;
 
-  toast.innerHTML =
-    '<i class="fas ' + icon + '"></i><span>' + message + "</span>";
-  toastContainer.appendChild(toast);
+  container.appendChild(toast);
 
-  setTimeout(function () {
+  setTimeout(() => {
     toast.style.opacity = "0";
     toast.style.transform = "translateX(100%)";
-    setTimeout(function () {
-      if (toast.parentNode) toast.remove();
-    }, 300);
+    setTimeout(() => toast.remove(), 300);
   }, 3000);
-}
-
-// ==========================================
-// MOBILE MENU - FIXED VERSION
-// ==========================================
-
-function setupMobileMenu() {
-  if (!mobileMenu || !navLinks) {
-    console.warn("Mobile menu elements not found");
-    return;
-  }
-
-  // Toggle menu on hamburger click
-  mobileMenu.addEventListener("click", function (e) {
-    e.stopPropagation();
-    mobileMenu.classList.toggle("active");
-    navLinks.classList.toggle("active");
-  });
-
-  // Close menu when clicking a link
-  navLinks.querySelectorAll("a").forEach(function (link) {
-    link.addEventListener("click", function () {
-      mobileMenu.classList.remove("active");
-      navLinks.classList.remove("active");
-    });
-  });
-
-  // Close menu when clicking outside
-  document.addEventListener("click", function (e) {
-    if (!mobileMenu.contains(e.target) && !navLinks.contains(e.target)) {
-      mobileMenu.classList.remove("active");
-      navLinks.classList.remove("active");
-    }
-  });
-
-  // Close menu on window resize (when going to desktop)
-  window.addEventListener("resize", function () {
-    if (window.innerWidth > 768) {
-      mobileMenu.classList.remove("active");
-      navLinks.classList.remove("active");
-    }
-  });
-
-  // Close menu on Escape key
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") {
-      mobileMenu.classList.remove("active");
-      navLinks.classList.remove("active");
-    }
-  });
 }
 
 // ==========================================
 // SCROLL ANIMATIONS
 // ==========================================
 
-function setupScrollAnimations() {
+(function initScrollAnimations() {
   const revealElements = document.querySelectorAll(".reveal");
 
   function revealOnScroll() {
-    revealElements.forEach(function (element) {
+    revealElements.forEach((element) => {
       const elementTop = element.getBoundingClientRect().top;
       const windowHeight = window.innerHeight;
-
       if (elementTop < windowHeight - 100) {
         element.classList.add("active");
       }
@@ -975,61 +803,20 @@ function setupScrollAnimations() {
 
   window.addEventListener("scroll", revealOnScroll);
   revealOnScroll();
-}
+})();
 
 // ==========================================
-// EVENT LISTENERS
+// SMOOTH SCROLL FOR ANCHOR LINKS
 // ==========================================
 
-function setupEventListeners() {
-  if (themeToggle) {
-    themeToggle.addEventListener("click", toggleTheme);
-  }
-
-  if (cartBtn) {
-    cartBtn.addEventListener("click", openCart);
-  }
-
-  if (closeCart) {
-    closeCart.addEventListener("click", closeCartSidebar);
-  }
-
-  if (cartOverlay) {
-    cartOverlay.addEventListener("click", closeCartSidebar);
-  }
-
-  if (checkoutBtn) {
-    checkoutBtn.addEventListener("click", checkoutViaWhatsApp);
-  }
-
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") {
-      closeCartSidebar();
-      closeQuickView();
+document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+  anchor.addEventListener("click", function (e) {
+    e.preventDefault();
+    const target = document.querySelector(this.getAttribute("href"));
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   });
+});
 
-  document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
-    anchor.addEventListener("click", function (e) {
-      e.preventDefault();
-      const target = document.querySelector(this.getAttribute("href"));
-      if (target) {
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-    });
-  });
-}
-
-// ==========================================
-// EXPOSE FUNCTIONS GLOBALLY
-// ==========================================
-
-window.addToCart = addToCart;
-window.removeFromCart = removeFromCart;
-window.updateQuantity = updateQuantity;
-window.orderViaWhatsApp = orderViaWhatsApp;
-window.quickView = quickView;
-window.closeQuickView = closeQuickView;
-window.toggleTheme = toggleTheme;
-
-console.log("App.js loaded with Firebase v9+, Quick View, and Admin Controls");
+console.log("🛍️ Biggy's Fashion Store - Fully Loaded");
